@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>高校会议室/实训室智能预约系统 V1.0</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172a25;
+      --muted: #4f645b;
+      --green: #165e47;
+      --mint: #e8f3ec;
+      --line: #d9e5de;
+      --paper: #fff;
+      font-family: "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: #f3f7f3; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid #996031; outline-offset: 3px; }
+    .top { background: #173b31; color: #f7fff9; }
+    .top-inner, main { width: min(1120px, calc(100% - 48px)); margin: auto; }
+    .top-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 76px;
+      padding: 12px 0;
+    }
+    .top strong { display: block; font-size: 16px; }
+    .top p { margin: 5px 0 0; color: #c9e4d2; font-size: 13px; }
+    .switch {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1px solid #6c9483;
+      border-radius: 9px;
+      color: inherit;
+      background: #244b3e;
+      font-size: 13px;
+    }
+    .switch-track { width: 30px; padding: 3px; border-radius: 20px; background: #698778; }
+    .switch-track::after {
+      display: block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      content: "";
+    }
+    .switch[aria-checked="true"] .switch-track { background: #a7dcb4; }
+    .switch[aria-checked="true"] .switch-track::after { margin-left: auto; background: #173b31; }
+    main { padding: 36px 0 42px; }
+    .intro { display: flex; justify-content: space-between; align-items: end; gap: 14px; margin-bottom: 25px; }
+    h1, h2, p { margin-top: 0; }
+    h1 { margin-bottom: 9px; font-size: clamp(29px, 4vw, 44px); letter-spacing: -.045em; }
+    h2 { margin-bottom: 13px; font-size: 20px; }
+    .intro p, .hint { color: var(--muted); line-height: 1.6; }
+    .intro p { margin-bottom: 0; }
+    .date { color: var(--green); font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .venues { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .venue {
+      min-width: 0;
+      padding: 14px 16px;
+      text-align: left;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+    }
+    .venue:hover { border-color: #6b9b84; }
+    .venue[aria-pressed="true"] { border-color: var(--green); background: var(--mint); box-shadow: inset 0 -2px var(--green); }
+    .venue small, .venue strong, .venue span { display: block; }
+    .venue small { color: var(--green); font-weight: 700; }
+    .venue strong { margin: 6px 0 4px; font-size: 17px; }
+    .venue span { color: var(--muted); font-size: 13px; }
+    .workspace { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
+    .panel { min-width: 0; padding: 21px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+    .hint { margin-bottom: 12px; font-size: 13px; }
+    .agenda { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .agenda li {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr) max-content;
+      align-items: center;
+      gap: 11px;
+      min-height: 48px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .agenda-time { color: var(--green); font-variant-numeric: tabular-nums; font-weight: 700; }
+    .agenda-title { overflow-wrap: anywhere; }
+    .status { padding: 3px 7px; border-radius: 5px; background: var(--mint); color: var(--green); font-size: 12px; }
+    .status.inactive { background: #eff1ef; color: #54615b; }
+    .status.high { background: #fff0d7; color: #77470e; }
+    form { display: grid; gap: 12px; }
+    .times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: grid; min-width: 0; gap: 5px; font-size: 14px; font-weight: 700; }
+    input {
+      width: 100%;
+      min-width: 0;
+      min-height: 40px;
+      padding: 7px 9px;
+      color: var(--ink);
+      border: 1px solid #a8bcb0;
+      border-radius: 7px;
+      background: #fff;
+    }
+    .form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+    .submit, .reset { min-height: 40px; padding: 7px 14px; border-radius: 7px; font-size: 14px; font-weight: 700; }
+    .submit { border: 1px solid var(--green); background: var(--green); color: #fff; }
+    .submit:hover { background: #104837; }
+    .reset { border: 1px solid var(--line); background: #f7faf7; color: var(--green); }
+    .reset:hover { border-color: var(--green); }
+    .feedback { margin: 11px 0 0; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+    .feedback:not(:empty) { border-radius: 8px; padding: 9px 11px; background: var(--mint); color: var(--green); }
+    .feedback[data-kind="error"] { background: #ffebe5; color: #8d3423; }
+    @media (max-width: 760px) {
+      .top-inner, main { width: calc(100% - 32px); }
+      .venues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workspace { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 450px) {
+      .top-inner, .intro { align-items: flex-start; flex-direction: column; }
+      .top-inner { gap: 10px; }
+      main { padding-top: 24px; }
+      .panel { padding: 14px; }
+      .agenda li { gap: 6px; padding-inline: 7px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div>
+        <strong>高校会议室/实训室智能预约系统 V1.0</strong>
+        <p>静态原型演示（用于开发前对齐需求）</p>
+      </div>
+      <button class="switch" id="priority" type="button" role="switch" aria-checked="false">
+        <span class="switch-track" aria-hidden="true"></span>高优先级抢占开关
+      </button>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>场地预约</h1>
+        <p>选择场地，查看当天安排，再提交模拟预约。</p>
+      </div>
+      <time class="date" datetime="2026-12-09">演示日期 · 12 月 9 日（周三）</time>
+    </div>
+    <section aria-labelledby="venue-heading">
+      <h2 id="venue-heading">选择场地</h2>
+      <div class="venues" id="venues"></div>
+    </section>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="agenda-heading">
+        <h2 id="agenda-heading">当天安排</h2>
+        <p class="hint">已取消、已被抢占的预约不占用时段。</p>
+        <ul class="agenda" id="agenda"></ul>
+      </section>
+      <section class="panel" aria-labelledby="form-heading">
+        <h2 id="form-heading">模拟预约</h2>
+        <p class="hint" id="mode-hint">默认时段与已有预约重叠。试试提交，或将开始时间改为 11:00。</p>
+        <form id="booking" aria-describedby="mode-hint">
+          <label>预约事由
+            <input name="purpose" type="text" value="课程项目讨论" maxlength="40" required>
+          </label>
+          <div class="times">
+            <label>开始时间
+              <input name="start" type="time" value="10:30" required>
+            </label>
+            <label>结束时间
+              <input name="end" type="time" value="11:30" required>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="submit" type="submit">提交模拟预约</button>
+            <button class="reset" type="button" id="reset-demo">重置演示</button>
+          </div>
+        </form>
+        <p class="feedback" id="feedback" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <script>
+    const venues = [
+      { type: '会议室', name: '第一会议室', location: '行政楼 201', seats: 24, morning: '教学工作例会', afternoon: '学院工作交流' },
+      { type: '会议室', name: '学术研讨室', location: '图书馆 305', seats: 18, morning: '课题组研讨', afternoon: '学术交流报告' },
+      { type: '实训室', name: '计算机实训室', location: '实训楼 402', seats: 48, morning: '程序设计实训', afternoon: '实验环境维护' },
+      { type: '实训室', name: '智能制造实训室', location: '工程中心 108', seats: 32, morning: '设备操作培训', afternoon: '机器人课程实训' }
+    ];
+
+    const venueList = document.querySelector('#venues');
+    const agenda = document.querySelector('#agenda');
+    const agendaHeading = document.querySelector('#agenda-heading');
+    const priority = document.querySelector('#priority');
+    const modeHint = document.querySelector('#mode-hint');
+    const form = document.querySelector('#booking');
+    const feedback = document.querySelector('#feedback');
+    let selectedVenue = 0;
+    let schedules = initialSchedules();
+
+    function initialSchedules() {
+      return venues.map(venue => [
+        { title: venue.morning, start: '10:00', end: '11:00', status: 'active' },
+        { title: '开放交流', start: '11:00', end: '12:00', status: 'cancelled' },
+        { title: venue.afternoon, start: '14:00', end: '15:30', status: 'active' }
+      ]);
+    }
+
+    function showFeedback(message, kind = 'success') {
+      feedback.dataset.kind = kind;
+      feedback.textContent = message;
+    }
+
+    const venueButtons = venues.map((venue, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'venue';
+      const type = document.createElement('small');
+      const name = document.createElement('strong');
+      const details = document.createElement('span');
+      type.textContent = venue.type;
+      name.textContent = venue.name;
+      details.textContent = venue.location + ' · ' + venue.seats + ' 人';
+      button.append(type, name, details);
+      button.addEventListener('click', () => {
+        selectedVenue = index;
+        showFeedback('');
+        renderAgenda();
+      });
+      venueList.append(button);
+      return button;
+    });
+
+    function renderAgenda() {
+      venueButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === selectedVenue)));
+      agendaHeading.textContent = venues[selectedVenue].name + ' · 当天安排';
+      const ordered = [...schedules[selectedVenue]].sort((a, b) => a.start.localeCompare(b.start));
+      agenda.replaceChildren(...ordered.map(item => {
+        const entry = document.createElement('li');
+        const time = document.createElement('span');
+        const title = document.createElement('span');
+        const status = document.createElement('span');
+        time.className = 'agenda-time';
+        time.textContent = item.start + '–' + item.end;
+        title.className = 'agenda-title';
+        title.textContent = item.title;
+        status.className = 'status';
+        if (item.status === 'active') {
+          status.textContent = item.high ? '高优先级' : '已预约';
+          if (item.high) status.classList.add('high');
+        } else {
+          status.textContent = item.status === 'cancelled' ? '已取消' : '已被抢占';
+          status.classList.add('inactive');
+        }
+        entry.append(time, title, status);
+        return entry;
+      }));
+    }
+
+    function setPriority(enabled) {
+      priority.setAttribute('aria-checked', String(enabled));
+      modeHint.textContent = enabled
+        ? '高优先级预约可抢占重叠的普通预约。已有高优先级预约仍会阻止提交。'
+        : '默认时段与已有预约重叠。试试提交，或将开始时间改为 11:00。';
+    }
+
+    priority.addEventListener('click', () => {
+      setPriority(priority.getAttribute('aria-checked') === 'false');
+      showFeedback('');
+    });
+
+    document.querySelector('#reset-demo').addEventListener('click', () => {
+      schedules = initialSchedules();
+      form.reset();
+      setPriority(false);
+      renderAgenda();
+      showFeedback('已恢复初始演示数据。');
+    });
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const values = new FormData(form);
+      const title = values.get('purpose').trim();
+      const start = values.get('start');
+      const end = values.get('end');
+      if (!title || start >= end) {
+        showFeedback('请填写预约事由，并确保结束时间晚于开始时间。', 'error');
+        return;
+      }
+
+      const high = priority.getAttribute('aria-checked') === 'true';
+      const bookings = schedules[selectedVenue];
+      const overlaps = bookings.filter(item => item.status === 'active' && start < item.end && item.start < end);
+      const blockers = high ? overlaps.filter(item => item.high) : overlaps;
+      if (blockers.length) {
+        const details = blockers.map(item => item.start + '–' + item.end + '「' + item.title + '」').join('、');
+        showFeedback('预约冲突，与 ' + details + ' 时段重叠。' + (high ? '请调整时间。' : '请调整时间或开启高优先级抢占开关。'), 'error');
+        return;
+      }
+
+      overlaps.forEach(item => { item.status = 'preempted'; });
+      bookings.push({ title, start, end, high, status: 'active' });
+      renderAgenda();
+      const displaced = overlaps.map(item => '「' + item.title + '」').join('、');
+      showFeedback(displaced ? '高优先级预约成功，已抢占' + displaced + '。' : '预约成功，已添加到当天安排。');
+    });
+
+    renderAgenda();
+  </script>
+</body>
+</html>

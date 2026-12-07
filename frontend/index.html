@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>高校会议室/实训室智能预约系统 V1.0</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-inner">
+      <strong>高校会议室/实训室智能预约系统 V1.0</strong>
+      <label class="role-control">
+        <span>演示操作人</span>
+        <select id="operator">
+          <option value="teacher">普通教师</option>
+          <option value="academic_admin">教务处管理员</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="flag-bar" aria-labelledby="flag-heading">
+      <div>
+        <h2 id="flag-heading">高优先级功能开关</h2>
+        <p id="flag-status" role="status">正在读取当前设置…</p>
+      </div>
+      <div class="segments" role="group" aria-labelledby="flag-heading">
+        <button type="button" data-mode="off" aria-pressed="false" disabled>关闭</button>
+        <button type="button" data-mode="canary" aria-pressed="false" disabled>管理员试用</button>
+        <button type="button" data-mode="all" aria-pressed="false" disabled>全员开放</button>
+      </div>
+    </section>
+    <div class="intro">
+      <div>
+        <h1>校园场地预约</h1>
+        <p>选择场地与日期，查看排期并提交预约。</p>
+      </div>
+      <label class="date-control">排期日期
+        <input type="date" id="schedule-date" required disabled>
+      </label>
+    </div>
+    <section aria-labelledby="venue-heading">
+      <h2 id="venue-heading">选择场地</h2>
+      <div class="venues" id="venues"></div>
+    </section>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="schedule-heading">
+        <h2 id="schedule-heading">场地排期</h2>
+        <p class="hint">已取消、已被抢占的预约保留记录，时段可重新预约。</p>
+        <p class="schedule-state" id="schedule-status" role="status">正在加载场地…</p>
+        <ul class="agenda" id="agenda"></ul>
+      </section>
+      <section class="panel" aria-labelledby="form-heading">
+        <h2 id="form-heading">新建预约</h2>
+        <form id="booking-form">
+          <label>预约事由
+            <input name="title" placeholder="例如：课程项目研讨" maxlength="80" required>
+          </label>
+          <label>预约人或单位
+            <input name="organizer" placeholder="例如：计算机学院 张老师" maxlength="80" required>
+          </label>
+          <div class="times">
+            <label>开始时间
+              <input name="start" type="time" value="10:00" required>
+            </label>
+            <label>结束时间
+              <input name="end" type="time" value="11:00" required>
+            </label>
+          </div>
+          <label>预约类型
+            <select name="priority" aria-describedby="priority-hint">
+              <option value="normal">普通预约</option>
+              <option value="urgent" disabled>校级重要会议（高优先级）</option>
+            </select>
+          </label>
+          <p class="hint" id="priority-hint">正在读取高优先级功能状态…</p>
+          <button type="submit" class="primary" id="submit-booking" disabled>提交预约</button>
+        </form>
+        <div class="feedback" id="booking-feedback" role="status" hidden>
+          <p id="booking-message"></p>
+          <ul id="conflict-list" class="affected"></ul>
+          <div id="suggestion-box" hidden>
+            <p>可采纳的同日时段</p>
+            <div id="suggestions" class="suggestions"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <dialog id="preempt-dialog" aria-labelledby="preempt-heading">
+    <h2 id="preempt-heading">确认高优先级抢占</h2>
+    <p class="hint">以下普通预约将被标记为已抢占，原记录与原因会保留在排期中。</p>
+    <ul class="affected" id="preempt-list"></ul>
+    <form id="preempt-form">
+      <label>抢占原因
+        <textarea name="reason" rows="3" maxlength="300" placeholder="填写校级会议需要此时段的原因" required></textarea>
+      </label>
+      <p id="preempt-error" class="error-text" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" id="dismiss-preempt">暂不抢占</button>
+        <button type="submit" class="primary" id="confirm-preempt">确认抢占</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -116,7 +116,7 @@ def create_app(db_path: Path = DEFAULT_DB):
 
             require_venue(connection, booking.venue_id)
             schedule = active_schedule(connection, booking.venue_id, day)
-            conflicts = [row for row in schedule if booking.start < row["end"] and row["start"] < booking.end]
+            conflicts = [row for row in schedule if booking.start <= row["end"] and row["start"] < booking.end]
             if conflicts or booking.confirmation_token:
                 detail = {
                     "code": "booking_conflict",
